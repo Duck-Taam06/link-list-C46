@@ -5,251 +5,137 @@
 // La 1 dang cua mang ddoongj
 
 // La DATA tro toi thang tiep theo(chua dia chi cua thang tiep theo)
-
-#include <stdio.h>
-#include <stdlib.h>
-typedef struct Node{
-	int data;
-	struct Node *next;
-}Node;
-
-Node *createNode(int data){
-	Node *newNode = (Node *)malloc(sizeof(Node));
-	if (newNode == NULL){
-		printf("ERROR!!!");
-		exit(1);
-	}
-	newNode->data = data;
-	newNode->next = NULL;
-	return newNode;
+#include "insert.cpp"
+#include "delete.cpp"
+#include "color.h"
+#include "loadTestCases.cpp"
+void menu() {
+	printf("%s+----------------------- Menu -----------------------+%s\n", GREEN, RESET);
+	printf("%s| %-50s |%s\n", RED, "0. Exit", RESET);
+	printf("%s| %-50s |%s\n", CYAN, "1. Add to the beginning of the list", RESET);
+	printf("%s| %-50s |%s\n", CYAN, "2. Add to the end of the list", RESET);
+	printf("%s| %-50s |%s\n", CYAN, "3. Insert an element at a position", RESET);
+	printf("%s| %-50s |%s\n", CYAN, "4. Add an element after a specific element", RESET);
+	printf("%s| %-50s |%s\n", CYAN, "5. Add an element before a specific element", RESET);
+	printf("%s| %-50s |%s\n", CYAN, "6. Remove the first element", RESET);
+	printf("%s| %-50s |%s\n", CYAN, "7. Remove the last element", RESET);
+	printf("%s| %-50s |%s\n", CYAN, "8. Remove an element at a position", RESET);
+	printf("%s| %-50s |%s\n", CYAN, "9. Remove a specific element", RESET);
+	printf("%s| %-50s |%s\n", CYAN, "10. Remove an element after a specific element", RESET);
+	printf("%s| %-50s |%s\n", CYAN, "11. Remove an element before a specific element", RESET);
+	printf("%s| %-50s |%s\n", YELLOW, "12. Print the linked list", RESET);
+	printf("%s| %-50s |%s\n", YELLOW, "13. Load test cases from file", RESET);
+	printf("%s+----------------------------------------------------+%s\n", GREEN, RESET);
 }
 
-//int main(){
-//	Node *test = createNode(10);
-//	printf("%d", test->data);
-//	free(test);
-//}
-
-void insertAtHead(Node **head, int data){
-	Node *newNode = createNode(data);
-	newNode->next = *head;
-	*head = newNode;
-}
-
-void insertAtTail(Node **head, int data){
-	Node *newNode = createNode(data);
-	if(*head == NULL){
-	   *head = newNode;
-	   return;	
-	}
-	
-	Node *temp = *head;
-	while(temp->next != NULL){
-		temp = temp->next;
-	}
-	temp->next = newNode;
-}
-
-void printList(Node *head){
-	if (head == NULL){
-		printf("List Empty!");
-		return;
-	}
-	
-	Node *temp = head;
-	while(temp != NULL){
-		printf("%d->",temp->data);
-		temp = temp->next;
-	}
-	printf("NULL\n");
-}
-
-void freeList(Node**head){
-	Node *temp;
-	while(*head != NULL){
-		temp = *head;
-		*head = temp->next;
-		free(temp);
-	}
-}
-
-void deleteAtHead(Node **head){
-	if(*head == NULL){
-		printf("Linked list empty!\n");
-		return;
-	}
-	
-	Node *temp = *head;
-	*head = temp->next;
-	free(temp);
-}
-
-void deleteAtTail(Node **head){
-	if(*head == NULL){
-		printf("Linked list empty!\n");
-		return;
-	}
-	
-	Node *temp = *head;
-	if(temp->next == NULL){
-		free(*head);
-		*head = NULL;
-		return;
-	}
-	
-	while(temp->next->next != NULL){
-		temp = temp->next;
-	}
-	
-	free(temp->next);
-	temp->next = NULL;
-}
-
-void insertAtPosition(Node **head, int data, int position){
-	if(position == 1){
-		insertAtHead(&(*head), data);
-		return;
-	}	
-	
-	Node *temp = *head;
-	for(int i = 1; i < position -1 && temp != NULL; i++){
-		temp = temp->next;
-	}
-	
-	if(temp == NULL){
-		printf("Position out of range!!\n");
-		return;
-	}
-	
-	Node *newNode = createNode(data);
-	newNode->next = temp->next;
-	temp->next = newNode;
-}	
-
-
-void deleteAtPosition(Node **head, int position){
-	if(position == 1){
-		deleteAtHead(&(*head));
-		return;
-	}
-	Node *temp = *head;
-	for(int i = 1; i < position -1 && temp != NULL; i++){
-		temp = temp->next;
-	}
-	
-	if(temp == NULL){
-		printf("Position out of range!!\n");
-		return;
-	}
-	
-	Node *del = temp->next;
-	temp->next = del->next;
-	free(del);
-}
-
-void insertAfterKeys(Node **head, int value, int key){
-	Node *temp = *head;
-	while(temp != NULL){
-		if (temp -> data == key){
-			Node *newNode = createNode(value);
-			newNode->next = temp->next;
-			temp->next = newNode;
-			temp = temp->next;
-		}
-		temp = temp->next;
-	}
-}
-
-void insertBeforeKeys(Node **head,int value, int key){
-	Node *temp = *head;
-	if(temp == NULL){
-		return;
-	}
-	
-	if (temp->data == key){
-		insertAtHead(&(*head), value);
-	}
-	
-	while (temp->next != NULL){
-		if(temp->next->data == key){
-			Node *newNode = createNode(value);
-			newNode->next = temp->next;
-			temp->next = newNode;
-			temp = temp->next;
-		}
-		temp = temp->next;
-	}
-}
-
-void deleteAfterKeys(Node **head, int key){
-	Node *temp = *head;
-	if(temp == NULL) return;
-	while(temp->next != NULL){
-		if(temp->data == key){
-			Node *del = temp->next;
-			temp->next = del->next;
-			if(del->data != key){
-				temp = temp->next;
-			}
-			free(del);
-		} else {
-			temp = temp->next;
-		}
-	}
-}
-
-
-void deleteBeforeKeys(Node **head,  int key){
-	if(*head == NULL || (*head)->next == NULL) return;
-		while((*head)->next != NULL && (*head)->next->data == key)
-			deleteAtHead(&(*head));
-		
-		Node *temp = *head;
-		while(temp->next != NULL && temp->next->next != NULL){
-			if (temp->next->next->data == key){
-				Node *del = temp->next;
-				temp->next = del->next;
-				free(del);
-			} else {
-				temp = temp->next;
-			}
-		}
-}
-
-void deleteAllKeys(Node **head,int key){
-	if(*head == NULL) return;
-	while( (*head) != NULL && (*head)->data == key ){
-		deleteAtHead(&(*head));
-	}
-	
-	Node *temp = *head;
-	while(temp!= NULL &&temp->next != NULL ){
-		if(temp->next->data == key){
-			Node *del = temp->next;
-				temp->next = del->next;
-				free(del);
-		}
-		else{
-		temp = temp->next;	
-		}
-	}
-}
-
-
-int main(){
+int main() {
+	menu();
+	int choice;
 	Node *head = NULL;
-//	insertAtTail(&head,1);
-	insertAtTail(&head,2);
-//	insertAtTail(&head,1);
-	insertAtTail(&head,2);
-	insertAtTail(&head,2);
-//	insertAtTail(&head,3);
-	insertAtTail(&head,2);
-//	insertAtTail(&head,5);
-	printList(head);
-	
-deleteAllKeys(&head,2);
-	printList(head);
+	do {
+		system("cls"); // Clear the screen
+		menu();
+		printf("Your choice: ");
+		scanf("%d", &choice);
+		int value, position, key, key_value;
+		char filename[100];
 
-	freeList(&head); 
+		switch (choice) {
+			case 1:
+				printf("Enter the value to add: ");
+				scanf("%d", &value);
+				insertAtHead(&head, value);
+				break;
+
+			case 2:
+				printf("Enter the value to add:");
+				scanf("%d", &value);
+				insertAtTail(&head, value);
+				break;
+
+			case 3: // Insert at position
+				printf("Enter the position: ");
+				scanf("%d", &position);
+				printf("Enter the value to add: ");
+				scanf("%d", &value);
+				insertAtPosition(&head, value, position);
+				break;
+
+			case 4: // Add after a specific element
+				printf("Enter the value of the element to add after: ");
+				scanf("%d", &key);
+				printf("Enter the value to add: ");
+				scanf("%d", &key_value);
+				insertAfterKeys(&head, key_value, key);
+				break;
+
+
+			case 5: // Add before a specific element
+				printf("Enter the value of the element to add before: ");
+				scanf("%d", &key);
+				printf("Enter the value to add: ");
+				scanf("%d", &key_value);
+				insertBeforeKeys(&head, key_value, key);
+				break;
+
+			case 6: // Delete the first element
+				deleteAtHead(&head);
+				printf("List after deleting the first element:\n");
+				printList(head);
+				system("pause");
+				break;
+
+			case 7: // Delete the last element
+				deleteAtTail(&head);
+				printf("List after deleting the last element:\n");
+				printList(head);
+				system("pause");
+				break;
+
+			case 8: // Delete at position
+				printf("Enter the position to delete: ");
+				scanf("%d", &position);
+				deleteAtPosition(&head, position);
+				break;
+
+			case 9: // Delete all occurrences of a value
+				printf("Enter the value to delete: ");
+				scanf("%d", &value);
+				deleteAllKeys(&head, value);
+				break;
+
+			case 10: // Delete after a specific element
+				printf("Enter the value of the element to delete after: ");
+				scanf("%d", &key);
+				deleteAfterKeys(&head, key);
+				break;
+			case 11: // Delete before a specific element
+				printf("Enter the value of the element to delete before: ");
+				scanf("%d", &key);
+				deleteBeforeKeys(&head, key);
+				break;
+
+			case 12:
+				printf("Current linked list: ");
+				printList(head);
+				system("pause");
+				break;
+
+			case 13: // Load test cases from file
+            printf("Enter the test case filename: ");
+            scanf("%s", filename);
+            loadTestCases(&head, filename);
+            printf("Test cases loaded successfully.\n");
+            system("pause");
+				break;
+
+			default:
+				break;
+		}
+
+	} while (choice != 0);
+
+	freeList(&head);
+	return 0;
 }
+
